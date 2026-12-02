@@ -1,4 +1,4 @@
-ids: dict[int] = {}
+ids: dict[int, int] = {}
 
 with open("res/input.txt", "r", encoding="utf-8") as file:
     for line in file:
