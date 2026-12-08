@@ -8,7 +8,10 @@ class Button(ABC):
 
 class Backspace(Button):
     def change_value(self, input: int) -> int:
-        return int(str(input)[:-1])
+        if input > 9:
+            return int(str(input)[:-1])
+        else:
+            return 0
 
 class ToOctal(Button):
     def change_value(self, input: int) -> int:
@@ -85,8 +88,22 @@ with open("res/input.txt", "r", encoding="utf-8") as file:
                     if match != None:
                         buttons.append(Multiply(match.group(1)))
                     else:
-                        match = re.fullmatch(r"\[\\([0-9])\]", button)
+                        match = re.fullmatch(r"\[/([0-9])\]", button)
                         if match != None:
                             buttons.append(Divide(match.group(1)))
+                        else:
+                            match = re.fullmatch(r"\[([0-9])->([0-9])\]", button)
+                            if match != None:
+                                buttons.append(Replace(match.group(1), match.group(2)))
 
+print(buttons)
 
+results: set[int] = set()
+
+for i in range(len(buttons)):
+    for j in range(len(buttons)):
+        for k in range(len(buttons)):
+            results.add(buttons[k].change_value(buttons[j].change_value(buttons[i].change_value(0))))
+
+print(results)
+print(sum(results))
