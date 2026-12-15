@@ -7,3 +7,4 @@ SHOVEL is between F and C
 F is at 9960,13817
 D is between E and B
 H is between E and A
+I is 11,-40 from J
