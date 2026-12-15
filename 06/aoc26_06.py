@@ -44,21 +44,26 @@ def main():
     while populate_row(row_count, field, connections, corners, sides, all_nodes):
         row_count += 1
 
-    print(field)
+    for row in field:
+        print(row)
 
     middle_node_ind = (row_count - 1) // 2
     print(f"The middle node: {field[middle_node_ind][middle_node_ind]}")
 
     baseline = [(47, 30), (29, 59), (56, 35)]
-    reference_points: list[tuple[int, int]] = list()
+    reference_points: list[tuple[int, int]] = [(0, 0), (0, 0), (0, 0)]
     res_point: tuple[int, int]
     i: int = 0
     j: int = 0
     for row in field:
         j = 0
         for elem in row:
-            if elem in [1, 2, 3]:
-                reference_points.append((i, j))
+            if elem == 1:
+                reference_points[0] = (i, j)
+            elif elem == 2:
+                reference_points[1] = (i, j)
+            elif elem == 3:
+                reference_points[2] = (i, j)
             elif elem == 2026:
                 res_point = (i, j)
 
@@ -68,29 +73,43 @@ def main():
 
     rotate_count = 0
     flip_count = 0
-    while flip_count < 3 and not check_reference_points(reference_points, baseline):
-        print(reference_points)
+    mapped_ref_points = reference_points
+    mapped_res_point = res_point
+    while flip_count < 4 and not check_reference_points(mapped_ref_points, baseline):
+        print(mapped_ref_points)
 
-        if rotate_count < 3:
-            reference_points = list(map(lambda p: rotate(p, (middle_node_ind, middle_node_ind)), reference_points))
-            res_point = rotate(res_point, (middle_node_ind, middle_node_ind))
+        if rotate_count < 4:
+            mapped_ref_points = list(map(lambda p: rotate(p, (middle_node_ind, middle_node_ind)), mapped_ref_points))
+            mapped_res_point = rotate(mapped_res_point, (middle_node_ind, middle_node_ind))
             rotate_count += 1
-        elif flip_count < 1:
-            reference_points = list(map(lambda p: flip_horizontal(p, row_count), reference_points))
-            res_point = flip_horizontal(res_point, row_count)
+        elif flip_count == 0:
+            mapped_ref_points = list(map(lambda p: flip_horizontal(p, row_count), reference_points))
+            mapped_res_point = flip_horizontal(res_point, row_count)
+            flip_count += 1
+            rotate_count = 0
+        elif flip_count == 1:
+            mapped_ref_points = list(map(lambda p: flip_diagonal(p, row_count), reference_points))
+            mapped_res_point = flip_diagonal(res_point, row_count)
             flip_count += 1
             rotate_count = 0
         else:
-            reference_points = list(map(lambda p: flip_vertical(p, row_count), reference_points))
-            res_point = flip_vertical(res_point, row_count)
+            mapped_ref_points = list(map(lambda p: flip_vertical(p, row_count), reference_points))
+            mapped_res_point = flip_vertical(res_point, row_count)
             flip_count += 1
             rotate_count = 0
 
+    ref_diff_r = baseline[0][0] - mapped_ref_points[0][0]
+    ref_diff_c = baseline[0][1] - mapped_ref_points[0][1]
+    print(mapped_res_point[0] + ref_diff_r, mapped_res_point[1] + ref_diff_c)
 
-def check_reference_points(ref_point, basline) ->  bool:
-    ref_diff_r = basline[0][0] - ref_point[0][0]
-    ref_diff_c = basline[0][1] - ref_point[0][1]
-    return ref_diff_r == basline[1][0] - ref_point[1][0] and ref_diff_r == basline[2][0] - ref_point[2][0] and ref_diff_c == basline[1][1] - ref_point[1][1] and ref_diff_c == basline[2][1] - ref_point[2][1]
+def check_reference_points(ref_points, baseline) -> bool:
+    ref_diff_r = baseline[0][0] - ref_points[0][0]
+    ref_diff_c = baseline[0][1] - ref_points[0][1]
+    return ( ref_diff_r == (baseline[1][0] - ref_points[1][0]) and 
+        ref_diff_r == (baseline[2][0] - ref_points[2][0]) and
+        ref_diff_c == (baseline[1][1] - ref_points[1][1]) and
+        ref_diff_c == (baseline[2][1] - ref_points[2][1])
+    )
 
 def flip_horizontal(point: tuple[int, int], field_len: int) -> tuple[int, int]:
     return (field_len - 1 - point[0], point[1])
@@ -98,10 +117,12 @@ def flip_horizontal(point: tuple[int, int], field_len: int) -> tuple[int, int]:
 def flip_vertical(point: tuple[int, int], field_width: int) -> tuple[int, int]:
     return (point[0], field_width - 1 - point[1])
 
+def flip_diagonal(point: tuple[int, int], field_len: int) -> tuple[int, int]:
+    return (field_len - 1 - point[1], field_len - 1 - point[0])
+
 def rotate(point: tuple[int, int], center: tuple[int, int]) -> tuple[int, int]:
     d = (point[0] - center[0], point[1] - center[1])
     return (-1 * d[1] + center[0], d[0] + center[1])
-
 
 def populate_row(row_count, field: list[list[int]], connections: dict[int, set[int]], corners: set[int], sides: set[int], free_nodes: set[int]) -> bool:
     print(row_count)
