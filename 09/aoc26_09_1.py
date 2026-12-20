@@ -9,10 +9,17 @@ def read_input(file_name: str) -> list[list[str]]:
 
     return field
 
-def check_damaged(pos: tuple[int, int], field: list[list[str]]) -> str | None:
+def check_damaged(pos: tuple[int, int], field: list[list[str]]) -> str | None:    
+    (r, c) = pos
+
+    if r >= 0 and r < len(field) and c >= 0 and c < len(field[r]):
+        if field[r][c] != '.':
+            return None
+    else:
+        return None
+
     available_specific_connections: list[str] = []
     available_wildcard_connections: list[str] = []
-    (r, c) = pos
 
     if r - 1 >= 0:
         next_val = field[r - 1][c]
@@ -80,26 +87,12 @@ def check_damaged(pos: tuple[int, int], field: list[list[str]]) -> str | None:
 
 def add_next_to_check(curr_elem: str, pos: tuple[int, int], to_check: list[tuple[int, int]]):
     (r, c) = pos
-    match curr_elem:
-        case '-':
-            to_check.append((r, c - 1))
-            to_check.append((r, c + 1))
-        case '|':
-            to_check.append((r - 1, c))
-            to_check.append((r + 1, c))
-        case 'L':
-            to_check.append((r - 1, c))
-            to_check.append((r, c + 1))
-        case 'J':
-            to_check.append((r - 1, c))
-            to_check.append((r, c - 1))
-        case '7':
-            to_check.append((r + 1, c))
-            to_check.append((r, c - 1))
-        case 'F':
-            to_check.append((r + 1, c))
-            to_check.append((r, c + 1))
 
+    to_check.append((r + 1, c))
+    to_check.append((r - 1, c))
+    to_check.append((r, c - 1))
+    to_check.append((r, c + 1))
+    
 def get_elem_print_time(elem: str) -> int | None:
     match elem:
         case '-':
@@ -116,26 +109,24 @@ def get_elem_print_time(elem: str) -> int | None:
             return 5
 
 def main():
-    field = read_input("example3.txt")
+    field = read_input("input.txt")
 
     for r in range(len(field)):
         for c in range(len(field[r])):
-            if field[r][c] == '.':
-                elem_before_damage = check_damaged((r, c), field)
-                if elem_before_damage != None:
-                    field[r][c] = elem_before_damage
+            elem_before_damage = check_damaged((r, c), field)
+            if elem_before_damage != None:
+                field[r][c] = elem_before_damage
 
-                    to_check: list[tuple[int, int]] = []
-                    add_next_to_check(elem_before_damage, (r, c), to_check)
+                to_check: list[tuple[int, int]] = []
+                add_next_to_check(elem_before_damage, (r, c), to_check)
 
-                    while len(to_check) > 0:
-                        (n_r, n_c) = to_check.pop()
-                        if field[n_r][n_c] == '.':
-                            n_elem_before_damage = check_damaged((n_r, n_c), field)
-                            if n_elem_before_damage != None:
-                                field[n_r][n_c] = n_elem_before_damage
-            
-                                add_next_to_check(n_elem_before_damage, (n_r, n_c), to_check)
+                while len(to_check) > 0:
+                    (n_r, n_c) = to_check.pop()
+                    n_elem_before_damage = check_damaged((n_r, n_c), field)
+                    if n_elem_before_damage != None:
+                        field[n_r][n_c] = n_elem_before_damage
+    
+                        add_next_to_check(n_elem_before_damage, (n_r, n_c), to_check)
 
     for row in field:
         print(row)
